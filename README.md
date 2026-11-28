@@ -2,7 +2,9 @@
 
 The toolbar popup keeps a local copy of SPViewer builds and sends the selection to a Foundryline import preview.
 
-## Build and install
+[Install Foundryline Loadouts from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/foundryline-loadouts/)
+
+## Build and test locally
 
 Use Node.js 22 or newer.
 
