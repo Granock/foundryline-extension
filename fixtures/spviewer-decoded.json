@@ -1,0 +1,40 @@
+{
+  "loadoutName": "Patrol build",
+  "vehicleClassName": "TEST_Patrol",
+  "vehicleName": "Patrol",
+  "build": "LIVE",
+  "patch": "4.10.3.13165946",
+  "loadoutDescription": "Excluded from the handoff",
+  "loadoutPerfs": { "mass": 1234 },
+  "decodedLoadout": {
+    "shieldPorts": [
+      { "PortName": "hardpoint_shield_left" },
+      { "PortName": "hardpoint_shield_right" },
+      { "PortName": "hardpoint_shield_spare" }
+    ],
+    "selectedShields": {
+      "hardpoint_shield_left": {
+        "className": "TEST_Shield_01",
+        "reference": "test_shield_01",
+        "craftProperties_hardpoint_shield_left": { "quality": 500 }
+      },
+      "hardpoint_shield_right": null
+    },
+    "pilotWeaponsPorts": [
+      {
+        "PortName": "hardpoint_mount",
+        "Loadout": "TEST_Stock_Mount",
+        "Ports": [
+          { "PortName": "hardpoint_gun" }
+        ]
+      }
+    ],
+    "selectedPilotWeapons": {
+      "0-hardpoint_mount": { "className": "TEST_Replacement_Mount" },
+      "0-hardpoint_mounthardpoint_gun": { "className": "TEST_NonCraftable_Gun" }
+    },
+    "selectedRefueling": {
+      "unknown_port": { "className": "TEST_Refueling_01" }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "foundryline-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tooling/build.mjs",
+    "test": "node --test",
+    "test:chrome": "node tooling/smoke-chrome.mjs"
+  },
+  "dependencies": {
+    "lz-string": "1.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "puppeteer-core": "25.19.0"
+  }
+}

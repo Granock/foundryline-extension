@@ -1,0 +1,44 @@
+{
+  "type": "foundryline.loadoutImport.offer",
+  "schemaVersion": 1,
+  "requestId": "2b3d84c0-9d1b-47e4-a67a-a7c396eae4ae",
+  "loadouts": [
+    {
+      "source": "spviewer",
+      "sourceRecordId": "12",
+      "displayName": "Patrol build",
+      "gameBuild": "4.10.3.13165946",
+      "gameChannel": "live",
+      "ship": { "className": "TEST_Patrol", "displayName": "Patrol" },
+      "slotChoices": [
+        {
+          "hardpointPath": ["hardpoint_mount"],
+          "state": "equipped",
+          "component": { "className": "TEST_Replacement_Mount" }
+        },
+        {
+          "hardpointPath": ["hardpoint_mount", "hardpoint_gun"],
+          "mounts": [
+            {
+              "hardpointPath": ["hardpoint_mount"],
+              "component": { "className": "TEST_Replacement_Mount" }
+            }
+          ],
+          "state": "equipped",
+          "component": { "className": "TEST_NonCraftable_Gun" }
+        },
+        {
+          "sourceSlotKey": "selectedRefueling:unknown_port",
+          "state": "equipped",
+          "component": { "className": "TEST_Refueling_01" }
+        },
+        {
+          "hardpointPath": ["hardpoint_shield_left"],
+          "state": "equipped",
+          "component": { "className": "TEST_Shield_01", "reference": "test_shield_01" }
+        },
+        { "hardpointPath": ["hardpoint_shield_right"], "state": "empty" }
+      ]
+    }
+  ]
+}
