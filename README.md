@@ -15,7 +15,23 @@ npm run build
 - In Chrome 106+, open `chrome://extensions`, enable **Developer mode**, then **Load unpacked** and choose `dist/chrome`.
 - In Firefox 153+, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `dist/firefox/manifest.json`. Firefox removes temporary add-ons on restart. A persistent installation outside development requires a signed Firefox package.
 
-The build also writes `dist/foundryline-extension-<version>-chrome.zip` and `dist/foundryline-extension-<version>-firefox.zip`. The version comes from [package.json](package.json). Publish a release from a tagged commit and record that commit alongside the resulting archives.
+The build writes `dist/foundryline-extension-<version>-chrome.zip` and `dist/foundryline-extension-<version>-firefox.zip`. Local builds use the version in [package.json](package.json).
+
+## Cut a release
+
+In GitHub Actions, run **Release extension** from `main` and select **patch**, **minor**, or **major**. The workflow increments the highest stable `vMAJOR.MINOR.PATCH` tag or the package baseline, whichever is newer. It puts the release version into both extension manifests, runs the tests, and publishes both ZIPs and their Cosign bundles. The new tag points to the commit selected at dispatch.
+
+Cosign uses GitHub Actions OIDC and the public Sigstore transparency log. The log records the signing workflow identity and artifact digests. The release ZIPs remain in this repository and use the browser-specific installation paths described above. Firefox's permanent installation still requires Mozilla signing.
+
+To verify a downloaded ZIP, pass the corresponding `.zip.sigstore.json` bundle to Cosign. Use the same command with the Firefox filenames to verify the Firefox ZIP.
+
+```sh
+cosign verify-blob \
+  --bundle foundryline-extension-0.1.1-chrome.zip.sigstore.json \
+  --certificate-identity https://github.com/Granock/foundryline-extension/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  foundryline-extension-0.1.1-chrome.zip
+```
 
 ## Use
 

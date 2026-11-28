@@ -1,0 +1,136 @@
+name: Release extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Semantic version increment
+        required: true
+        default: patch
+        type: choice
+        options: [patch, minor, major]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: extension-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Require the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Dispatch releases from the default branch."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.12.1'
+          package-manager-cache: false
+      - name: Calculate release version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          version="$(node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process'
+          import { readFileSync } from 'node:fs'
+          import { nextVersion } from './tooling/release-version.mjs'
+
+          const { version: baseline } = JSON.parse(readFileSync('package.json', 'utf8'))
+          const tags = execFileSync('git', ['tag', '--list'], { encoding: 'utf8' }).trim().split('\n')
+          console.log(nextVersion(tags, process.env.BUMP, baseline))
+          NODE
+          )"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build both browser packages
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm ci
+          npm version "$VERSION" --no-git-tag-version
+          npm test
+          npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-packages
+          path: |
+            dist/foundryline-extension-${{ steps.version.outputs.version }}-chrome.zip
+            dist/foundryline-extension-${{ steps.version.outputs.version }}-firefox.zip
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: browser-packages
+          path: dist
+      - name: Install checksum-pinned Cosign
+        env:
+          COSIGN_VERSION: v3.1.4
+          COSIGN_SHA256: 424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa
+        run: |
+          directory="$RUNNER_TEMP/cosign-bin"
+          mkdir -p "$directory"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64" \
+            --output "$directory/cosign"
+          echo "$COSIGN_SHA256  $directory/cosign" | sha256sum -c -
+          chmod +x "$directory/cosign"
+          echo "$directory" >> "$GITHUB_PATH"
+      - name: Sign and verify the browser packages
+        run: |
+          identity="$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF"
+          issuer="https://token.actions.githubusercontent.com"
+          for browser in chrome firefox; do
+            package="dist/foundryline-extension-$VERSION-$browser.zip"
+            test -s "$package"
+            cosign sign-blob --yes --bundle "$package.sigstore.json" "$package"
+            cosign verify-blob --bundle "$package.sigstore.json" \
+              --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" "$package"
+          done
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          if tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null)"; then
+            if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "::error::$tag already points to a different commit."
+              exit 1
+            fi
+          else
+            gh api --silent --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              --raw-field "ref=refs/tags/$tag" --raw-field "sha=$GITHUB_SHA"
+          fi
+          gh release create "$tag" \
+            "dist/foundryline-extension-$VERSION-chrome.zip" \
+            "dist/foundryline-extension-$VERSION-chrome.zip.sigstore.json" \
+            "dist/foundryline-extension-$VERSION-firefox.zip" \
+            "dist/foundryline-extension-$VERSION-firefox.zip.sigstore.json" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Foundryline Loadouts $tag"
