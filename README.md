@@ -47,7 +47,7 @@ cosign verify-blob \
 
 ## Verification
 
-The tests compare a synthetic SPViewer-shaped fixture against the [version 1 offer fixture](fixtures/loadout-import-offer.v1.json). It covers distinct same-type slots, an explicit empty slot, an omitted slot and a replacement mount with a nested hardpoint. The IndexedDB database, store and compression format were checked against SPViewer's published browser code. The fixture still needs confirmation against sanitized records saved by the live SPViewer UI.
+The tests compare a synthetic SPViewer-shaped fixture against the [version 1 offer fixture](fixtures/loadout-import-offer.v1.json). It covers distinct same-type slots, an explicit empty slot, an omitted slot and a replacement mount with a nested hardpoint. The IndexedDB database, store and compression format were checked against SPViewer's published browser code. A saved live Eclipse loadout confirmed the component identity and named subcomponent quality values for an equipped FR-66. The extension forwards those values when they are saved on the selected hardpoint.
 
 After building, set `CHROME_FOR_TESTING` to a recent Chrome for Testing executable and run `npm run test:chrome`. The smoke test opens the packaged popup through the toolbar action in an isolated test profile. It uses fixture pages for both origins and writes popup screenshots to `dist/screenshots/`.
 

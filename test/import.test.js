@@ -25,6 +25,31 @@ test('reports malformed snapshots and accepts a present, empty store', () => {
   assert.throws(() => normalizeSnapshot([{ ...sample, loadoutData: invalid }]), /unsupported-data/)
 })
 
+test('forwards the saved crafting sliders only for their equipped hardpoint', () => {
+  const { decodedLoadout, ...metadata } = structuredClone(sample)
+  const key = 'hardpoint_shield_left'
+  const shield = decodedLoadout.selectedShields[key]
+  const names = ['Shell', 'Field Array', 'Frequency Controller']
+  shield.stdItem = { Crafting: { Slots: names.map(SlotName => ({ SlotName })) } }
+  shield[`craftProperties_${key}`] = {
+    globalQuality: 2300 / 3,
+    Shell: 1000,
+    'Field Array': 500,
+    'Frequency Controller': 800,
+  }
+  const capture = () => normalizeSnapshot([{
+    ...metadata,
+    loadoutData: lzString.compressToEncodedURIComponent(JSON.stringify(decodedLoadout)),
+  }])[0].slotChoices
+  assert.deepEqual(capture().filter(slot => slot.subcomponents).map(slot => slot.subcomponents), [[
+    { name: 'Shell', quality: 1000 },
+    { name: 'Field Array', quality: 500 },
+    { name: 'Frequency Controller', quality: 800 },
+  ]])
+  shield[`craftProperties_${key}`].Shell = 1001
+  assert.equal(capture().some(slot => slot.subcomponents), false)
+})
+
 test('unknown and lookalike origins cannot use either action', () => {
   assert.equal(classifyTab('https://www.spviewer.eu/performance'), 'spviewer')
   assert.equal(classifyTab('https://localhost:7143/projects'), 'foundryline')

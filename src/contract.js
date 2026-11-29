@@ -5,6 +5,7 @@ export const maxStagedLoadouts = 100
 export const maxOfferedLoadouts = 20
 export const maxSlots = 256
 export const maxPathDepth = 12
+export const maxSubcomponentQualities = 64
 export const maxOfferBytes = 512 * 1024
 export const maxSnapshotBytes = 4 * 1024 * 1024
 

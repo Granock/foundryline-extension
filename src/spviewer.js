@@ -1,5 +1,7 @@
 import lzString from 'lz-string'
-import { jsonSize, maxPathDepth, maxSlots, maxSnapshotBytes, maxStagedLoadouts } from './contract.js'
+import {
+  jsonSize, maxPathDepth, maxSlots, maxSnapshotBytes, maxStagedLoadouts, maxSubcomponentQualities,
+} from './contract.js'
 
 const maxEncodedLength = 768 * 1024
 const maxDecodedLength = 8 * 1024 * 1024
@@ -72,11 +74,13 @@ function normalizeLoadout(row) {
       const position = candidates?.length === 1 ? candidates[0] : undefined
       const sourceSlotKey = readText(`${selectionField}:${key}`, 512)
       if (!position && !sourceSlotKey) throw new Error('unsupported-data')
+      const subcomponents = component && readSubcomponents(selection, key)
 
       slotChoices.push({
         ...(position ?? { sourceSlotKey }),
         state: component ? 'equipped' : 'empty',
         ...(component && { component }),
+        ...(subcomponents && { subcomponents }),
       })
       if (slotChoices.length > maxSlots) throw new Error('snapshot-too-large')
     }
@@ -138,6 +142,23 @@ function componentIdentity(value) {
   const reference = readText(value.reference, 320)
   if (!className && !reference) return undefined
   return { ...(className && { className }), ...(reference && { reference }) }
+}
+
+function readSubcomponents(selection, key) {
+  const values = selection[`craftProperties_${key}`]
+  const slots = selection.stdItem?.Crafting?.Slots
+  if (!values || typeof values !== 'object' || !Array.isArray(slots) ||
+      slots.length === 0 || slots.length > maxSubcomponentQualities) return undefined
+
+  const names = slots.map(slot => readText(slot?.SlotName, 160))
+  if (new Set(names).size !== names.length || names.some(name =>
+    !name || name === 'globalQuality' || !Object.hasOwn(values, name),
+  )) return undefined
+
+  const parts = names.map(name => ({ name, quality: values[name] }))
+  return parts.every(({ quality }) => Number.isInteger(quality) && quality >= 0 && quality <= 1000)
+    ? parts
+    : undefined
 }
 
 function readText(value, maxLength) {
