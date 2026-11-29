@@ -2,9 +2,33 @@
 
 The toolbar popup keeps a local copy of SPViewer builds and sends the selection to a Foundryline import preview.
 
-[Install Foundryline Loadouts from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/foundryline-loadouts/)
-
 [Privacy Policy](PRIVACY.md)
+
+## Install in your browser
+
+### Chrome
+
+Requires Chrome 106 or later.
+
+1. Open the [latest GitHub release](https://github.com/Granock/foundryline-extension/releases/latest) and download `foundryline-extension-<version>-chrome.zip` from **Assets**.
+2. Extract the ZIP to a folder you can keep.
+3. Open `chrome://extensions` and turn on **Developer mode**.
+4. Click **Load unpacked** and select the extracted folder that contains `manifest.json`. [Chrome installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+5. Open Chrome's **Extensions** menu and pin **Foundryline Loadouts** to the toolbar.
+
+### Firefox
+
+Requires Firefox 153 or later.
+
+1. Open [Foundryline Loadouts on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/foundryline-loadouts/).
+2. Click **Add to Firefox**, then confirm with **Add**.
+3. Click **Foundryline Loadouts** in the toolbar or the **Extensions** menu.
+
+To try a specific version in Firefox, choose its [GitHub release](https://github.com/Granock/foundryline-extension/releases) and download `foundryline-extension-<version>-firefox.zip` from **Assets**. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP. Firefox removes temporary add-ons when it restarts. [Firefox temporary installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
+
+### DuckDuckGo Browser
+
+DuckDuckGo for Windows currently supports selected password manager extensions. Use the Chrome or Firefox installation above for Foundryline Loadouts. [DuckDuckGo's extension support](https://duckduckgo.com/duckduckgo-help-pages/passwords-autofill/adding-third-party-extensions)
 
 ## Build and test locally
 
@@ -16,8 +40,8 @@ npm test
 npm run build
 ```
 
-- In Chrome 106+, open `chrome://extensions`, enable **Developer mode**, then **Load unpacked** and choose `dist/chrome`.
-- In Firefox 153+, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `dist/firefox/manifest.json`. Firefox removes temporary add-ons on restart. A persistent installation outside development requires a signed Firefox package.
+- In Chrome 106+, follow the [Chrome instructions](#chrome) and load `dist/chrome` as an unpacked extension.
+- In Firefox 153+, follow the [temporary installation instructions](#firefox) and select `dist/firefox/manifest.json`.
 
 The build writes `dist/foundryline-extension-<version>-chrome.zip` and `dist/foundryline-extension-<version>-firefox.zip`. Local builds use the version in [package.json](package.json).
 
