@@ -26,6 +26,10 @@ Requires Firefox 153 or later.
 
 To try a specific version in Firefox, choose its [GitHub release](https://github.com/Granock/foundryline-extension/releases) and download `foundryline-extension-<version>-firefox.zip` from **Assets**. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP. Firefox removes temporary add-ons when it restarts. [Firefox temporary installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
 
+### DuckDuckGo Browser
+
+DuckDuckGo for Windows currently supports selected password manager extensions. Use the Chrome or Firefox installation above for Foundryline Loadouts. [DuckDuckGo's extension support](https://duckduckgo.com/duckduckgo-help-pages/passwords-autofill/adding-third-party-extensions)
+
 ## Build and test locally
 
 Use Node.js 22 or newer.
